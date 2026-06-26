@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI RAG Chatbot</title>
+    
+    <!-- Google Fonts: Poppins & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================================
+           CSS Custom Properties & Reset
+           ================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            /* Color Palette - Blue/Purple Premium Theme */
+            --color-bg-primary: #0a0e27;
+            --color-bg-secondary: #151d3f;
+            --color-bg-tertiary: #1a2547;
+            --color-primary: #3b82f6;
+            --color-primary-dark: #1e40af;
+            --color-secondary: #8b5cf6;
+            --color-accent: #06b6d4;
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-text-tertiary: #94a3b8;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --gradient-secondary: linear-gradient(135deg, #1e40af 0%, #5b21b6 100%);
+            --gradient-glow: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            
+            /* Spacing Scale */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Typography */
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            --font-size-3xl: 32px;
+            
+            /* Effects */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.2);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.2);
+            --shadow-glow-purple: 0 0 30px rgba(139, 92, 246, 0.15);
+            
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+        }
+
+        /* ================================
+           Global Styles
+           ================================ */
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Smooth scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+            border-radius: var(--radius-full);
+            border: 2px solid var(--color-bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--color-accent), var(--color-primary));
+        }
+
+        /* ================================
+           Animated Background
+           ================================ */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .animated-gradient {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+            animation: gradientShift 15s ease infinite;
+            top: -25%;
+            left: -25%;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+            50% {
+                transform: translate(-30px, 60px) scale(1.05);
+            }
+            75% {
+                transform: translate(40px, 30px) scale(1.08);
+            }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.6), rgba(59, 130, 246, 0));
+            animation: float linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ================================
+           Main Container
+           ================================ */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            padding: var(--space-lg);
+        }
+
+        /* ================================
+           Form Card
+           ================================ */
+        .form-card {
+            backdrop-filter: blur(10px);
+            background: rgba(21, 29, 63, 0.7);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius-xl);
+            padding: var(--space-2xl);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: cardFadeIn var(--transition-slow) ease-out;
+        }
+
+        @keyframes cardFadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================================
+           Header Section
+           ================================ */
+        .form-header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .form-logo {
+            width: 48px;
+            height: 48px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 auto var(--space-lg);
+            box-shadow: var(--shadow-glow);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.05); }
+        }
+
+        .form-title {
+            font-family: var(--font-display);
+            font-size: var(--font-size-2xl);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .form-subtitle {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        /* ================================
+           Form Elements
+           ================================ */
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            background: rgba(26, 37, 71, 0.6);
+            border: 1.5px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius-lg);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-size: var(--font-size-base);
+            transition: all var(--transition-base);
+        }
+
+        .form-input::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: rgba(26, 37, 71, 0.8);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input:hover:not(:focus) {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        /* ================================
+           Validation States
+           ================================ */
+        .form-input.error {
+            border-color: var(--color-error);
+        }
+
+        .form-input.error:focus {
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .form-input.success {
+            border-color: var(--color-success);
+        }
+
+        .form-input.success:focus {
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .error-message {
+            display: none;
+            color: var(--color-error);
+            font-size: var(--font-size-xs);
+            margin-top: var(--space-sm);
+            animation: slideDown var(--transition-fast) ease-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            display: none;
+            color: var(--color-success);
+            font-size: var(--font-size-xs);
+            margin-top: var(--space-sm);
+            animation: slideDown var(--transition-fast) ease-out;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* ================================
+           Password Strength Indicator
+           ================================ */
+        .password-strength {
+            margin-top: var(--space-md);
+            display: none;
+        }
+
+        .password-strength.show {
+            display: block;
+        }
+
+        .strength-label {
+            font-size: var(--font-size-xs);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all var(--transition-base);
+            border-radius: var(--radius-full);
+        }
+
+        .strength-fill.weak {
+            width: 33%;
+            background: linear-gradient(90deg, var(--color-error), #f97316);
+        }
+
+        .strength-fill.medium {
+            width: 66%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        .strength-fill.strong {
+            width: 100%;
+            background: linear-gradient(90deg, var(--color-success), #34d399);
+        }
+
+        .strength-text {
+            font-size: var(--font-size-xs);
+            margin-top: var(--space-sm);
+            font-weight: 500;
+        }
+
+        .strength-text.weak {
+            color: var(--color-error);
+        }
+
+        .strength-text.medium {
+            color: #f59e0b;
+        }
+
+        .strength-text.strong {
+            color: var(--color-success);
+        }
+
+        /* ================================
+           Submit Button
+           ================================ */
+        .form-submit {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--radius-lg);
+            color: white;
+            font-family: var(--font-body);
+            font-size: var(--font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-glow);
+            margin-top: var(--space-lg);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .form-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .form-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .form-submit.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .form-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ================================
+           Form Footer
+           ================================ */
+        .form-footer {
+            text-align: center;
+            margin-top: var(--space-xl);
+            font-size: var(--font-size-sm);
+        }
+
+        .form-footer-text {
+            color: var(--color-text-secondary);
+        }
+
+        .form-footer-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all var(--transition-base);
+        }
+
+        .form-footer-link:hover {
+            color: var(--color-accent);
+            text-decoration: underline;
+        }
+
+        .form-footer-link:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* ================================
+           Responsive Design
+           ================================ */
+        @media (max-width: 480px) {
+            .container {
+                padding: var(--space-md);
+            }
+
+            .form-card {
+                padding: var(--space-xl);
+            }
+
+            .form-title {
+                font-size: var(--font-size-xl);
+            }
+
+            .form-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+
+        /* ================================
+           Accessibility
+           ================================ */
+        .form-input:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: -2px;
+        }
+
+        .form-submit:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ================================
+           Utility Classes
+           ================================ */
+        .hidden {
+            display: none !important;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-container">
+        <div class="animated-gradient"></div>
+        <div id="particlesContainer"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Registration Form Card -->
+        <div class="form-card">
+            <!-- Form Header -->
+            <div class="form-header">
+                <div class="form-logo">🤖</div>
+                <h1 class="form-title">Create Account</h1>
+                <p class="form-subtitle">Join AI RAG Chatbot today</p>
+            </div>
+
+            <!-- Registration Form -->
+            <form method="POST" id="registerForm" novalidate>
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input" 
+                        placeholder="Choose your username"
+                        required
+                        minlength="3"
+                        maxlength="20"
+                    >
+                    <div class="error-message" id="usernameError"></div>
+                    <div class="success-message" id="usernameSuccess">✓ Username looks good</div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        placeholder="you@example.com"
+                        required
+                    >
+                    <div class="error-message" id="emailError"></div>
+                    <div class="success-message" id="emailSuccess">✓ Email is valid</div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input" 
+                        placeholder="Create a strong password"
+                        required
+                        minlength="8"
+                    >
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-label">Password Strength</div>
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <div class="strength-text" id="strengthText"></div>
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword" 
+                        class="form-input" 
+                        placeholder="Re-enter your password"
+                        required
+                    >
+                    <div class="error-message" id="confirmPasswordError"></div>
+                    <div class="success-message" id="confirmPasswordSuccess">✓ Passwords match</div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="form-submit" id="submitBtn">Create Account</button>
+            </form>
+
+            <!-- Form Footer -->
+            <div class="form-footer">
+                <p class="form-footer-text">
+                    Already have an account? 
+                    <a href="/login" class="form-footer-link">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================
+        // Configuration
+        // ================================
+        const CONFIG = {
+            PARTICLE_COUNT: 20,
+            USERNAME_MIN_LENGTH: 3,
+            USERNAME_MAX_LENGTH: 20,
+            PASSWORD_MIN_LENGTH: 8,
+        };
+
+        // ================================
+        // DOM Elements
+        // ================================
+        const form = document.getElementById('registerForm');
+        const usernameInput = document.getElementById('username');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const submitBtn = document.getElementById('submitBtn');
+        const particlesContainer = document.getElementById('particlesContainer');
+
+        // ================================
+        // Initialize Floating Particles
+        // ================================
+        function initializeParticles() {
+            for (let i = 0; i < CONFIG.PARTICLE_COUNT; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 1.5 + 0.5;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 15 + 20;
+                const delay = Math.random() * 5;
+                
+                particle.style.cssText = `
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${left}%;
+                    animation-duration: ${duration}s;
+                    animation-delay: ${delay}s;
+                `;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // ================================
+        // Validation Functions
+        // ================================
+        
+        // Validate username
+        function validateUsername(username) {
+            if (username.length < CONFIG.USERNAME_MIN_LENGTH) {
+                return { valid: false, message: 'Username must be at least 3 characters' };
+            }
+            if (username.length > CONFIG.USERNAME_MAX_LENGTH) {
+                return { valid: false, message: 'Username must be less than 20 characters' };
+            }
+            if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+                return { valid: false, message: 'Username can only contain letters, numbers, underscores, and hyphens' };
+            }
+            return { valid: true, message: '' };
+        }
+
+        // Validate email
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                return { valid: false, message: 'Please enter a valid email address' };
+            }
+            return { valid: true, message: '' };
+        }
+
+        // Calculate password strength
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            
+            if (password.length >= CONFIG.PASSWORD_MIN_LENGTH) strength++;
+            if (password.length >= 12) strength++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            if (strength <= 2) return { level: 'weak', score: 1 };
+            if (strength <= 3) return { level: 'medium', score: 2 };
+            return { level: 'strong', score: 3 };
+        }
+
+        // Validate password
+        function validatePassword(password) {
+            if (password.length < CONFIG.PASSWORD_MIN_LENGTH) {
+                return { valid: false, message: `Password must be at least ${CONFIG.PASSWORD_MIN_LENGTH} characters` };
+            }
+            if (!/[a-z]/.test(password)) {
+                return { valid: false, message: 'Password must contain lowercase letters' };
+            }
+            if (!/[A-Z]/.test(password)) {
+                return { valid: false, message: 'Password must contain uppercase letters' };
+            }
+            if (!/[0-9]/.test(password)) {
+                return { valid: false, message: 'Password must contain numbers' };
+            }
+            return { valid: true, message: '' };
+        }
+
+        // Validate confirm password
+        function validateConfirmPassword(password, confirmPassword) {
+            if (password !== confirmPassword) {
+                return { valid: false, message: 'Passwords do not match' };
+            }
+            return { valid: true, message: '' };
+        }
+
+        // ================================
+        // Update UI Functions
+        // ================================
+        
+        function updateFieldState(input, errorElement, successElement, isValid, isSuccess = false) {
+            if (isValid) {
+                input.classList.remove('error');
+                input.classList.add('success');
+                if (errorElement) errorElement.classList.remove('show');
+                if (successElement) successElement.classList.add('show');
+            } else if (!isValid && input.value) {
+                input.classList.add('error');
+                input.classList.remove('success');
+                if (errorElement) errorElement.classList.add('show');
+                if (successElement) successElement.classList.remove('show');
+            } else {
+                input.classList.remove('error', 'success');
+                if (errorElement) errorElement.classList.remove('show');
+                if (successElement) successElement.classList.remove('show');
+            }
+        }
+
+        function setErrorMessage(element, message) {
+            if (element) {
+                element.textContent = message;
+            }
+        }
+
+        function updatePasswordStrength(password) {
+            const strengthContainer = document.getElementById('passwordStrength');
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (!password) {
+                strengthContainer.classList.remove('show');
+                return;
+            }
+            
+            strengthContainer.classList.add('show');
+            const strength = calculatePasswordStrength(password);
+            
+            // Update strength bar
+            strengthFill.className = `strength-fill ${strength.level}`;
+            
+            // Update strength text
+            strengthText.className = `strength-text ${strength.level}`;
+            strengthText.textContent = strength.level.charAt(0).toUpperCase() + strength.level.slice(1) + ' password';
+        }
+
+        // ================================
+        // Event Listeners for Real-time Validation
+        // ================================
+        
+        // Username validation
+        usernameInput.addEventListener('blur', () => {
+            const result = validateUsername(usernameInput.value);
+            updateFieldState(usernameInput, 
+                document.getElementById('usernameError'), 
+                document.getElementById('usernameSuccess'), 
+                result.valid
+            );
+            setErrorMessage(document.getElementById('usernameError'), result.message);
+        });
+
+        usernameInput.addEventListener('input', () => {
+            if (usernameInput.classList.contains('error') || usernameInput.classList.contains('success')) {
+                const result = validateUsername(usernameInput.value);
+                updateFieldState(usernameInput, 
+                    document.getElementById('usernameError'), 
+                    document.getElementById('usernameSuccess'), 
+                    result.valid
+                );
+                setErrorMessage(document.getElementById('usernameError'), result.message);
+            }
+        });
+
+        // Email validation
+        emailInput.addEventListener('blur', () => {
+            const result = validateEmail(emailInput.value);
+            updateFieldState(emailInput, 
+                document.getElementById('emailError'), 
+                document.getElementById('emailSuccess'), 
+                result.valid
+            );
+            setErrorMessage(document.getElementById('emailError'), result.message);
+        });
+
+        emailInput.addEventListener('input', () => {
+            if (emailInput.classList.contains('error') || emailInput.classList.contains('success')) {
+                const result = validateEmail(emailInput.value);
+                updateFieldState(emailInput, 
+                    document.getElementById('emailError'), 
+                    document.getElementById('emailSuccess'), 
+                    result.valid
+                );
+                setErrorMessage(document.getElementById('emailError'), result.message);
+            }
+        });
+
+        // Password validation
+        passwordInput.addEventListener('input', () => {
+            updatePasswordStrength(passwordInput.value);
+            
+            // Validate password format
+            if (passwordInput.value) {
+                const result = validatePassword(passwordInput.value);
+                updateFieldState(passwordInput, 
+                    document.getElementById('passwordError'), 
+                    null, 
+                    result.valid
+                );
+                setErrorMessage(document.getElementById('passwordError'), result.message);
+            }
+            
+            // Re-validate confirm password if it has value
+            if (confirmPasswordInput.value) {
+                const confirmResult = validateConfirmPassword(passwordInput.value, confirmPasswordInput.value);
+                updateFieldState(confirmPasswordInput, 
+                    document.getElementById('confirmPasswordError'), 
+                    document.getElementById('confirmPasswordSuccess'), 
+                    confirmResult.valid
+                );
+                setErrorMessage(document.getElementById('confirmPasswordError'), confirmResult.message);
+            }
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            const result = validatePassword(passwordInput.value);
+            updateFieldState(passwordInput, 
+                document.getElementById('passwordError'), 
+                null, 
+                result.valid
+            );
+            setErrorMessage(document.getElementById('passwordError'), result.message);
+        });
+
+        // Confirm password validation
+        confirmPasswordInput.addEventListener('input', () => {
+            if (confirmPasswordInput.value || confirmPasswordInput.classList.contains('error')) {
+                const result = validateConfirmPassword(passwordInput.value, confirmPasswordInput.value);
+                updateFieldState(confirmPasswordInput, 
+                    document.getElementById('confirmPasswordError'), 
+                    document.getElementById('confirmPasswordSuccess'), 
+                    result.valid
+                );
+                setErrorMessage(document.getElementById('confirmPasswordError'), result.message);
+            }
+        });
+
+        confirmPasswordInput.addEventListener('blur', () => {
+            const result = validateConfirmPassword(passwordInput.value, confirmPasswordInput.value);
+            updateFieldState(confirmPasswordInput, 
+                document.getElementById('confirmPasswordError'), 
+                document.getElementById('confirmPasswordSuccess'), 
+                result.valid
+            );
+            setErrorMessage(document.getElementById('confirmPasswordError'), result.message);
+        });
+
+        // ================================
+        // Form Submission
+        // ================================
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validate all fields
+            const usernameValid = validateUsername(usernameInput.value);
+            const emailValid = validateEmail(emailInput.value);
+            const passwordValid = validatePassword(passwordInput.value);
+            const confirmPasswordValid = validateConfirmPassword(passwordInput.value, confirmPasswordInput.value);
+
+            // Update UI for all fields
+            updateFieldState(usernameInput, 
+                document.getElementById('usernameError'), 
+                document.getElementById('usernameSuccess'), 
+                usernameValid.valid
+            );
+            setErrorMessage(document.getElementById('usernameError'), usernameValid.message);
+
+            updateFieldState(emailInput, 
+                document.getElementById('emailError'), 
+                document.getElementById('emailSuccess'), 
+                emailValid.valid
+            );
+            setErrorMessage(document.getElementById('emailError'), emailValid.message);
+
+            updateFieldState(passwordInput, 
+                document.getElementById('passwordError'), 
+                null, 
+                passwordValid.valid
+            );
+            setErrorMessage(document.getElementById('passwordError'), passwordValid.message);
+
+            updateFieldState(confirmPasswordInput, 
+                document.getElementById('confirmPasswordError'), 
+                document.getElementById('confirmPasswordSuccess'), 
+                confirmPasswordValid.valid
+            );
+            setErrorMessage(document.getElementById('confirmPasswordError'), confirmPasswordValid.message);
+
+            // Check if all validations passed
+            if (!usernameValid.valid || !emailValid.valid || !passwordValid.valid || !confirmPasswordValid.valid) {
+                return;
+            }
+
+            // Disable button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+
+            try {
+                // Submit form via fetch for better UX
+                const formData = new FormData(form);
+                const response = await fetch(form.action || '', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (response.ok) {
+                    // Redirect to login or dashboard
+                    window.location.href = '/login?registered=true';
+                } else {
+                    const error = await response.text();
+                    alert('Registration failed: ' + error);
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('loading');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                // If fetch fails, allow normal form submission
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                form.submit();
+            }
+        });
+
+        // ================================
+        // Initialization
+        // ================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeParticles();
+            usernameInput.focus();
+        });
+
+        // Mobile viewport height fix
+        function setViewportHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        
+        setViewportHeight();
+        window.addEventListener('resize', setViewportHeight);
+    </script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI RAG Chatbot - Premium Assistant</title>
+    
+    <!-- Google Fonts: Poppins & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================================
+           CSS Custom Properties & Reset
+           ================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            /* Color Palette - Blue/Purple Premium Theme */
+            --color-bg-primary: #0a0e27;
+            --color-bg-secondary: #151d3f;
+            --color-bg-tertiary: #1a2547;
+            --color-primary: #3b82f6;
+            --color-primary-dark: #1e40af;
+            --color-secondary: #8b5cf6;
+            --color-accent: #06b6d4;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-text-tertiary: #94a3b8;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --gradient-secondary: linear-gradient(135deg, #1e40af 0%, #5b21b6 100%);
+            --gradient-glow: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+            
+            /* Spacing Scale */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Typography */
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            
+            /* Effects */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.2);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.2);
+            --shadow-glow-purple: 0 0 30px rgba(139, 92, 246, 0.15);
+            
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+        }
+
+        /* ================================
+           Global Styles
+           ================================ */
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Smooth scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+            border-radius: var(--radius-full);
+            border: 2px solid var(--color-bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--color-accent), var(--color-primary));
+        }
+
+        /* ================================
+           Floating Particles Background
+           ================================ */
+        .particles-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.8), rgba(59, 130, 246, 0));
+            animation: float linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Gradient overlay for depth */
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ================================
+           Main Container & Layout
+           ================================ */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ================================
+           Navigation Bar
+           ================================ */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(10, 14, 39, 0.8);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 20;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            text-decoration: none;
+            color: var(--color-text-primary);
+        }
+
+        .navbar-logo {
+            width: 36px;
+            height: 36px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: var(--font-size-xl);
+            box-shadow: var(--shadow-glow);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-3px) scale(1.05); }
+        }
+
+        .navbar-title {
+            font-family: var(--font-display);
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+        }
+
+        /* ================================
+           Chat Container
+           ================================ */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: var(--space-xl);
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .empty-state-title {
+            font-family: var(--font-display);
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .empty-state-text {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+            max-width: 300px;
+        }
+
+        /* ================================
+           Message Styles
+           ================================ */
+        .message {
+            display: flex;
+            gap: var(--space-md);
+            animation: messageSlideIn var(--transition-slow) ease-out;
+        }
+
+        @keyframes messageSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* User message alignment */
+        .message.user-message {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        .message-avatar.user {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .message-avatar.ai {
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-accent));
+            color: white;
+        }
+
+        .message-content {
+            max-width: 60%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 768px) {
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        .message-text {
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-lg);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        /* User message styling */
+        .message.user-message .message-text {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-glow);
+            border-radius: var(--radius-lg) var(--radius-sm) var(--radius-lg) var(--radius-lg);
+        }
+
+        /* AI message styling */
+        .message.ai-message .message-text {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--color-text-primary);
+            border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: var(--space-xs);
+            padding: var(--space-md) var(--space-lg);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            animation: typingAnimation 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-8px);
+            }
+        }
+
+        /* ================================
+           Input Area
+           ================================ */
+        .input-container {
+            padding: var(--space-lg);
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 20;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: var(--space-md);
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: var(--space-md) var(--space-lg);
+            background: rgba(26, 37, 71, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius-xl);
+            color: var(--color-text-primary);
+            font-family: var(--font-body);
+            font-size: var(--font-size-base);
+            resize: none;
+            transition: all var(--transition-base);
+            max-height: 120px;
+            min-height: 44px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: rgba(26, 37, 71, 0.8);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .chat-input::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .send-button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--gradient-primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-glow);
+            flex-shrink: 0;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .send-button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ================================
+           Responsive Design
+           ================================ */
+        @media (max-width: 768px) {
+            :root {
+                --space-lg: 16px;
+                --space-xl: 20px;
+                --font-size-base: 15px;
+            }
+
+            .navbar {
+                padding: var(--space-md);
+            }
+
+            .navbar-title {
+                font-size: var(--font-size-base);
+            }
+
+            .chat-messages {
+                padding: var(--space-md);
+                gap: var(--space-md);
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .input-container {
+                padding: var(--space-md);
+            }
+
+            .message-text {
+                font-size: var(--font-size-sm);
+            }
+
+            .empty-state-title {
+                font-size: var(--font-size-lg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-logo {
+                width: 32px;
+                height: 32px;
+                font-size: var(--font-size-lg);
+            }
+
+            .navbar-status {
+                display: none;
+            }
+
+            .message-content {
+                max-width: 90%;
+            }
+        }
+
+        /* ================================
+           Focus Styles for Accessibility
+           ================================ */
+        .send-button:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        .chat-input:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: -1px;
+        }
+
+        /* ================================
+           Utility Classes
+           ================================ */
+        .hidden {
+            display: none !important;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="particles-background" id="particlesContainer"></div>
+    <div class="gradient-overlay"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand">
+                <div class="navbar-logo">🤖</div>
+                <div class="navbar-title">AI RAG Chatbot</div>
+            </a>
+            <div class="navbar-status">
+                <div class="status-indicator"></div>
+                <span>Online</span>
+            </div>
+        </nav>
+
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">✨</div>
+                    <div class="empty-state-title">Welcome to AI RAG Chatbot</div>
+                    <div class="empty-state-text">Ask me anything. I'm here to help with intelligent, context-aware responses.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-container">
+            <div class="input-wrapper">
+                <textarea 
+                    class="chat-input" 
+                    id="messageInput" 
+                    placeholder="Ask me anything..."
+                    rows="1"
+                ></textarea>
+                <button class="send-button" id="sendButton" title="Send message">→</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================
+        // Configuration & Constants
+        // ================================
+        const CONFIG = {
+            CHAT_ENDPOINT: '/chat',
+            TYPING_SPEED: 30, // ms per character
+            MAX_MESSAGE_LENGTH: 4000,
+            PARTICLE_COUNT: 30,
+        };
+
+        // ================================
+        // DOM Elements
+        // ================================
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatMessages = document.getElementById('chatMessages');
+        const emptyState = document.getElementById('emptyState');
+        const particlesContainer = document.getElementById('particlesContainer');
+
+        // ================================
+        // State Management
+        // ================================
+        let isLoading = false;
+        let messageCount = 0;
+
+        // ================================
+        // Initialize Floating Particles
+        // ================================
+        function initializeParticles() {
+            for (let i = 0; i < CONFIG.PARTICLE_COUNT; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 2 + 1;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 15 + 20;
+                const delay = Math.random() * 5;
+                
+                particle.style.cssText = `
+                    width: ${size}px;
+                    height: ${size}px;
+                    left: ${left}%;
+                    animation-duration: ${duration}s;
+                    animation-delay: ${delay}s;
+                `;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // ================================
+        // Message Creation Functions
+        // ================================
+        function createMessageElement(content, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${isUser ? 'user' : 'ai'}`;
+            avatar.textContent = isUser ? '👤' : '🤖';
+            
+            const contentWrapper = document.createElement('div');
+            contentWrapper.className = 'message-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'message-text';
+            
+            if (isUser) {
+                textDiv.textContent = content;
+                contentWrapper.appendChild(textDiv);
+            } else {
+                contentWrapper.appendChild(textDiv);
+            }
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentWrapper);
+            
+            return messageDiv;
+        }
+
+        // ================================
+        // Typing Animation Effect
+        // ================================
+        async function typeMessage(element, text) {
+            const textDiv = element.querySelector('.message-text');
+            textDiv.textContent = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                textDiv.textContent += text[i];
+                await new Promise(resolve => setTimeout(resolve, CONFIG.TYPING_SPEED));
+                
+                // Auto-scroll to latest message
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // ================================
+        // Show/Hide Empty State
+        // ================================
+        function updateEmptyState() {
+            if (messageCount === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        // ================================
+        // Send Message Handler
+        // ================================
+        async function sendMessage() {
+            const userMessage = messageInput.value.trim();
+            
+            // Validation
+            if (!userMessage) {
+                messageInput.focus();
+                return;
+            }
+            
+            if (userMessage.length > CONFIG.MAX_MESSAGE_LENGTH) {
+                alert(`Message exceeds maximum length of ${CONFIG.MAX_MESSAGE_LENGTH} characters`);
+                return;
+            }
+            
+            if (isLoading) return;
+            
+            // Clear input
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Disable button
+            isLoading = true;
+            sendButton.disabled = true;
+            
+            // Add user message to chat
+            const userMessageElement = createMessageElement(userMessage, true);
+            chatMessages.appendChild(userMessageElement);
+            messageCount++;
+            updateEmptyState();
+            
+            // Auto-scroll
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Create AI message container with typing indicator
+            const aiMessageElement = createMessageElement('', false);
+            chatMessages.appendChild(aiMessageElement);
+            
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            aiMessageElement.querySelector('.message-content').appendChild(typingDiv);
+            
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // Send to backend
+                const response = await fetch(CONFIG.CHAT_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: userMessage }),
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const aiResponse = data.answer || 'I apologize, but I encountered an error processing your request.';
+                
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                // Type out the response with animation
+                await typeMessage(aiMessageElement, aiResponse);
+                messageCount++;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                const errorMessage = 'Sorry, I encountered an error. Please check your connection and try again.';
+                await typeMessage(aiMessageElement, errorMessage);
+                messageCount++;
+            } finally {
+                // Re-enable button
+                isLoading = false;
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        // ================================
+        // Event Listeners
+        // ================================
+        
+        // Send button click
+        sendButton.addEventListener('click', sendMessage);
+        
+        // Enter key to send (Shift+Enter for new line)
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        // Auto-expand textarea
+        messageInput.addEventListener('input', () => {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+        });
+        
+        // Focus on input on page load
+        messageInput.addEventListener('keydown', (e) => {
+            // Prevent form submission if used in a form
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+            }
+        });
+
+        // ================================
+        // Initialization
+        // ================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeParticles();
+            updateEmptyState();
+            messageInput.focus();
+        });
+
+        // Mobile viewport height fix
+        function setViewportHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        
+        setViewportHeight();
+        window.addEventListener('resize', setViewportHeight);
+    </script>
+</body>
+</html>
