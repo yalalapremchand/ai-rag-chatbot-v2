@@ -449,7 +449,7 @@
             <div class="error-message" id="errorMessage"></div>
 
             <!-- Login Form -->
-            <form method="POST" class="form" id="loginForm">
+            <form method="POST" action="/login" id ="loginForm">
                 <div class="form-group">
                     <label for="email">Email Address</label>
                     <input 
@@ -472,7 +472,12 @@
                     >
                 </div>
 
-                <button type="submit" class="btn-login" id="loginBtn">Sign In</button>
+                <button 
+                    type="submit"
+                    id="loginBtn"
+                    class="btn-login">
+                    Sign In
+                </button>
             </form>
 
             <!-- Divider -->
@@ -494,9 +499,7 @@
         const loginBtn = document.getElementById('loginBtn');
         const errorMessage = document.getElementById('errorMessage');
         const successMessage = document.getElementById('successMessage');
-
         
-
             // Clear messages
             errorMessage.classList.remove('show');
             successMessage.classList.remove('show');
@@ -520,66 +523,7 @@
             loginBtn.classList.add('loading');
             loginBtn.textContent = 'Signing In';
 
-            try {
-                // Send login request to Flask backend
-                const response = await fetch('/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email, password })
-                });
 
-                const data = await response.json();
-
-                if (response.ok) {
-                    showSuccess('Login successful! Redirecting...');
-                    setTimeout(() => {
-                        window.location.href = '/dashboard';
-                    }, 1500);
-                } else {
-                    showError(data.message || 'Login failed. Please try again.');
-                }
-            } catch (error) {
-                showError('An error occurred. Please try again.');
-                console.error('Login error:', error);
-            } finally {
-                loginBtn.disabled = false;
-                loginBtn.classList.remove('loading');
-                loginBtn.textContent = 'Sign In';
-            }
-        });
-
-        function isValidEmail(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        }
-
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.classList.add('show');
-        }
-
-        function showSuccess(message) {
-            successMessage.textContent = message;
-            successMessage.classList.add('show');
-        }
-
-        // Focus animations
-        document.getElementById('email').addEventListener('focus', function() {
-            this.parentElement.style.transform = 'scale(1.02)';
-        });
-
-        document.getElementById('email').addEventListener('blur', function() {
-            this.parentElement.style.transform = 'scale(1)';
-        });
-
-        document.getElementById('password').addEventListener('focus', function() {
-            this.parentElement.style.transform = 'scale(1.02)';
-        });
-
-        document.getElementById('password').addEventListener('blur', function() {
-            this.parentElement.style.transform = 'scale(1)';
-        });
-    </script>
+</script>
 </body>
 </html>

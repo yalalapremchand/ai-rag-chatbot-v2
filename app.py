@@ -30,15 +30,13 @@ login_manager.init_app(app)
 login_manager.login_view = "login"
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
-
-#documents = load_pdf("data/book.pdf")
-#chunks = split_documents(documents)
-#embeddings = get_embeddings()
-#vectorstore = create_vectorstore(chunks, embeddings)
-#retriever = vectorstore.as_retriever()
-#llm = get_llm()
-
+    return User.query.get(int(user_id)) 
+documents = load_pdf("data/book.pdf")
+chunks = split_documents(documents)
+embeddings = get_embeddings()
+vectorstore = create_vectorstore(chunks, embeddings)
+retriever = vectorstore.as_retriever()
+llm = get_llm() 
 @app.route("/")
 @login_required
 def home():
@@ -62,6 +60,7 @@ def register():
 
         db.session.add(user)
         db.session.commit()
+        print("Registering:", email)
 
         return redirect(url_for("login"))
 
@@ -75,6 +74,8 @@ def login():
         password = request.form["password"]
 
         user = User.query.filter_by(email=email).first()
+        print("Searching for:",email)
+        print(user)
 
         if user and bcrypt.check_password_hash(user.password, password):
             login_user(user)
