@@ -1,11 +1,3 @@
----
-title: Ai Rag Chatbot
-emoji: 📉
-colorFrom: indigo
-colorTo: yellow
-sdk: docker
-pinned: false
-license: mit
----
+# AI RAG Chatbot
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+AI-powered RAG Chatbot built using Flask, LangChain, FAISS, and Google Gemini.
