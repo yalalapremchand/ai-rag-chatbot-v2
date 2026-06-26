@@ -32,12 +32,12 @@ login_manager.login_view = "login"
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-documents = load_pdf("data/book.pdf")
-chunks = split_documents(documents)
-embeddings = get_embeddings()
-vectorstore = create_vectorstore(chunks, embeddings)
-retriever = vectorstore.as_retriever()
-llm = get_llm()
+#documents = load_pdf("data/book.pdf")
+#chunks = split_documents(documents)
+#embeddings = get_embeddings()
+#vectorstore = create_vectorstore(chunks, embeddings)
+#retriever = vectorstore.as_retriever()
+#llm = get_llm()
 
 @app.route("/")
 @login_required
