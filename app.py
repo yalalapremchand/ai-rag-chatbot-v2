@@ -36,11 +36,7 @@ import urllib.request
 
 if not os.path.exists("data/book.pdf"):
     os.makedirs("data", exist_ok=True)
-    urllib.request.urlretrieve(
-        "https://raw.githubusercontent.com/yalalapremchand/ai-rag-chatbot/main/data/book.pdf",
-        "data/book.pdf"
-    )
-
+    
 documents = load_pdf("data/book.pdf")
 chunks = split_documents(documents)
 embeddings = get_embeddings()
