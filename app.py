@@ -31,12 +31,7 @@ login_manager.login_view = "login"
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
-import os
-import urllib.request
 
-if not os.path.exists("data/book.pdf"):
-    os.makedirs("data", exist_ok=True)
-    
 documents = load_pdf("data/book.pdf")
 chunks = split_documents(documents)
 embeddings = get_embeddings()
