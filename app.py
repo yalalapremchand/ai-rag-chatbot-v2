@@ -32,14 +32,7 @@ login_manager.login_view = "login"
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id)) 
-documents = load_pdf("data/book.pdf")
-chunks = split_documents(documents)
-embeddings = get_embeddings()
-vectorstore = create_vectorstore(chunks, embeddings)
-retriever = vectorstore.as_retriever(
-    search_type="similarity",
-    search_kwargs={"k": 5}
-)
+retriever = None
 llm = get_llm() 
 @app.route("/")
 @login_required
@@ -117,6 +110,10 @@ def upload_pdf():
     return jsonify({"message": "PDF uploaded successfully!"})
 @app.route("/chat", methods=["POST"])
 def chat():
+    if retriever is None:
+        return jsonify({
+            "answer": "Please upload a PDF first."
+        })
     question = request.json["message"]
 
     docs = retriever.invoke(question)
