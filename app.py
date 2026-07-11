@@ -16,7 +16,9 @@ from utils.chatbot import get_llm
 app = Flask(__name__)
 
 # Load everything once
-app.config["SECRET_KEY"] = "your_secret_key"
+import os
+
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
 
