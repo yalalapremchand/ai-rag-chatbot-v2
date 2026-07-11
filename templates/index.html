@@ -527,8 +527,30 @@
             }
 
             .input-container {
-                padding: var(--space-md);
-            }
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--space-md);
+}
+
+.upload-section {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.upload-section input {
+    color: white;
+}
+
+.upload-section button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
 
             .message-text {
                 font-size: var(--font-size-sm);
@@ -613,9 +635,15 @@
             </div>
         </div>
 
-        <!-- Input Area -->
+   
         <div class="input-container">
-            <div class="input-wrapper">
+      <h2 style ="color:red;">TEST UPLOAD</h2>     
+    <div style="display: block;background:red;padding: 20px;">
+        <input type="file" id="pdfFile" accept=".pdf">
+        <button onclick="uploadPDF()">Upload PDF</button>
+    </div>
+
+           <div class="input-wrapper">
                 <textarea 
                     class="chat-input" 
                     id="messageInput" 
@@ -682,31 +710,29 @@
         // Message Creation Functions
         // ================================
         function createMessageElement(content, isUser) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
-            
-            const avatar = document.createElement('div');
-            avatar.className = `message-avatar ${isUser ? 'user' : 'ai'}`;
-            avatar.textContent = isUser ? '👤' : '🤖';
-            
-            const contentWrapper = document.createElement('div');
-            contentWrapper.className = 'message-content';
-            
-            const textDiv = document.createElement('div');
-            textDiv.className = 'message-text';
-            
-            if (isUser) {
-                textDiv.textContent = content;
-                contentWrapper.appendChild(textDiv);
-            } else {
-                contentWrapper.appendChild(textDiv);
-            }
-            
-            messageDiv.appendChild(avatar);
-            messageDiv.appendChild(contentWrapper);
-            
-            return messageDiv;
-        }
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+
+        const avatar = document.createElement('div');
+        avatar.className = `message-avatar ${isUser ? 'user' : 'ai'}`;
+        avatar.textContent = isUser ? '👤' : '🤖';
+
+        const contentWrapper = document.createElement('div');
+        contentWrapper.className = 'message-content';
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'message-text';
+
+        // Set the message text for BOTH user and AI
+        textDiv.textContent = content;
+
+        contentWrapper.appendChild(textDiv);
+
+        messageDiv.appendChild(avatar);
+        messageDiv.appendChild(contentWrapper);
+
+        return messageDiv;
+}
 
         // ================================
         // Typing Animation Effect
@@ -738,91 +764,45 @@
         // ================================
         // Send Message Handler
         // ================================
-        async function sendMessage() {
-            const userMessage = messageInput.value.trim();
-            
-            // Validation
-            if (!userMessage) {
-                messageInput.focus();
-                return;
-            }
-            
-            if (userMessage.length > CONFIG.MAX_MESSAGE_LENGTH) {
-                alert(`Message exceeds maximum length of ${CONFIG.MAX_MESSAGE_LENGTH} characters`);
-                return;
-            }
-            
-            if (isLoading) return;
-            
-            // Clear input
-            messageInput.value = '';
-            messageInput.style.height = 'auto';
-            
-            // Disable button
-            isLoading = true;
-            sendButton.disabled = true;
-            
-            // Add user message to chat
-            const userMessageElement = createMessageElement(userMessage, true);
-            chatMessages.appendChild(userMessageElement);
-            messageCount++;
-            updateEmptyState();
-            
-            // Auto-scroll
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            
-            // Create AI message container with typing indicator
-            const aiMessageElement = createMessageElement('', false);
-            chatMessages.appendChild(aiMessageElement);
-            
-            // Show typing indicator
-            const typingDiv = document.createElement('div');
-            typingDiv.className = 'typing-indicator';
-            typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
-            aiMessageElement.querySelector('.message-content').appendChild(typingDiv);
-            
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            
-            try {
-                // Send to backend
-                const response = await fetch(CONFIG.CHAT_ENDPOINT, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ message: userMessage }),
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const data = await response.json();
-                const aiResponse = data.answer || 'I apologize, but I encountered an error processing your request.';
-                
-                // Remove typing indicator
-                typingDiv.remove();
-                
-                // Type out the response with animation
-                await typeMessage(aiMessageElement, aiResponse);
-                messageCount++;
-                
-            } catch (error) {
-                console.error('Error:', error);
-                
-                // Remove typing indicator
-                typingDiv.remove();
-                
-                const errorMessage = 'Sorry, I encountered an error. Please check your connection and try again.';
-                await typeMessage(aiMessageElement, errorMessage);
-                messageCount++;
-            } finally {
-                // Re-enable button
-                isLoading = false;
-                sendButton.disabled = false;
-                messageInput.focus();
-            }
-        }
+       async function sendMessage() {
+    const message = messageInput.value.trim();
+
+    if (!message || isLoading) return;
+
+    isLoading = true;
+    sendButton.disabled = true;
+
+    const userDiv = createMessageElement(message, true);
+    chatMessages.appendChild(userDiv);
+
+    messageInput.value = "";
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        const aiDiv = createMessageElement(data.answer, false);
+        chatMessages.appendChild(aiDiv);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    } catch (err) {
+        console.error(err);
+        alert("Chat request failed.");
+    }
+
+    isLoading = false;
+    sendButton.disabled = false;
+}
 
         // ================================
         // Event Listeners
@@ -870,6 +850,37 @@
         
         setViewportHeight();
         window.addEventListener('resize', setViewportHeight);
+
+        async function uploadPDF() {
+            alert("Upload button clicked!");
+
+            const fileInput = document.getElementById("pdfFile");
+
+            if (fileInput.files.length === 0) {
+                alert("Please select a PDF first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("pdf", fileInput.files[0]);
+
+            try {
+                const response = await fetch("/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                alert(data.message);
+                console.log(data);
+
+            } catch (err) {
+                console.error(err);
+                alert("PDF upload failed.");
+            }
+        }
+
     </script>
 </body>
 </html>

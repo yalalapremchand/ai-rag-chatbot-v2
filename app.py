@@ -1,6 +1,7 @@
 from auth.models import db, User
 from flask_bcrypt import Bcrypt
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, redirect, url_for 
+import os
 from flask import redirect, url_for
 from flask_login import LoginManager
 from flask_login import login_required
@@ -35,11 +36,15 @@ documents = load_pdf("data/book.pdf")
 chunks = split_documents(documents)
 embeddings = get_embeddings()
 vectorstore = create_vectorstore(chunks, embeddings)
-retriever = vectorstore.as_retriever()
+retriever = vectorstore.as_retriever(
+    search_type="similarity",
+    search_kwargs={"k": 5}
+)
 llm = get_llm() 
 @app.route("/")
 @login_required
 def home():
+    print("LOADING INDEX.HTML")
     return render_template("index.html")
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -79,31 +84,78 @@ def login():
 
         if user and bcrypt.check_password_hash(user.password, password):
             login_user(user)
+            print("LOGIN SUCCESS")
             return redirect(url_for("home"))
 
         return "Invalid email or password"
 
     return render_template("login.html")
+@app.route("/upload", methods=["POST"])
+def upload_pdf():
+    global retriever
 
+    if "pdf" not in request.files:
+        return jsonify({"message": "No PDF uploaded"})
+
+    file = request.files["pdf"]
+
+    os.makedirs("data", exist_ok=True)
+    pdf_path = os.path.join("data", "book.pdf")
+    file.save(pdf_path)
+
+    documents = load_pdf(pdf_path)
+    chunks = split_documents(documents)
+    print("Pages loaded:", len(documents))
+    print("Chunks created:", len(chunks))
+    embeddings = get_embeddings()
+    vectorstore = create_vectorstore(chunks, embeddings)
+    retriever = vectorstore.as_retriever(
+    search_type="similarity",
+    search_kwargs={"k": 5}
+    )
+    print("PDF indexed successfully!")
+    return jsonify({"message": "PDF uploaded successfully!"})
 @app.route("/chat", methods=["POST"])
 def chat():
     question = request.json["message"]
 
     docs = retriever.invoke(question)
 
+    print("Retrieved Documents:", len(docs))
+
+    for i, doc in enumerate(docs):
+        print(f"\nDocument {i+1}:\n")
+        print(doc.page_content[:500])
+
     context = "\n\n".join([doc.page_content for doc in docs])
 
+    print("\nContext sent to LLM:\n")
+    print(context[:1000])
+
     prompt = f"""
-Use only the context below to answer.
+You are a helpful AI assistant.
+
+Answer the user's question ONLY using the context below.
+
+If the answer is not present in the context, reply exactly:
+"I couldn't find the answer in the uploaded PDF."
+
+Do not make up information.
 
 Context:
 {context}
 
 Question:
 {question}
+
+Answer:
 """
 
     response = llm.invoke(prompt)
+
+ 
+    print("Gemini Response:")
+    print(response.content)
 
     return jsonify({
         "answer": response.content
